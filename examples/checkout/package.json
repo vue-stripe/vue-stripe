@@ -11,16 +11,16 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@stripe/stripe-js": "^10.2.1",
+    "@stripe/stripe-js": "^10.4.0",
     "@vue-stripe/vue-stripe": "^6.1.0",
-    "stripe": "^23.1.0",
-    "vue": "^3.5.45"
+    "stripe": "^23.2.0",
+    "vue": "^3.5.46"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.0.10",
+    "@vitejs/plugin-vue": "^6.0.11",
     "concurrently": "^10.0.7",
-    "typescript": "^6.0.3",
-    "vite": "^8.3.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
     "vue-tsc": "^3.3.14"
   }
 }
