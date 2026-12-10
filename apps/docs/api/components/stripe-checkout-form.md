@@ -75,7 +75,8 @@ The form has its own Pay button. Confirm from `@confirm` with `useCheckoutForm()
 | `layout` | `'expanded' \| 'compact'` | `expanded` shows every section at once; `compact` splits the form into views (private preview) |
 | `contacts` | `ContactOption[]` | Saved addresses to offer |
 | `expressCheckout` | `{ buttonHeight?, buttonTheme?, paymentMethods? }` | Express checkout wallet buttons: height (40 to 55 px), theme per wallet, which wallets to show |
-| `features` | `{ promotionCodeCollection?: 'auto' \| 'never' }` | Hide the promotion code field (it shows only when the session allows promotion codes) |
+| `features.promotionCodeCollection` | `'auto' \| 'never'` | `'never'` hides the promotion code field |
+| `features.amountSummary` | `{ expanded?: 'auto' \| 'always' }` | `'always'` keeps the amount summary expanded (typed from `@stripe/stripe-js` 10.5.0) |
 
 The Checkout Form has no `update()`: options are read when the form is created. Re-mount it (for example with a `:key`) to change them.
 

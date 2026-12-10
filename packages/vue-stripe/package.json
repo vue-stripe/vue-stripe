@@ -75,7 +75,7 @@
   },
   "devDependencies": {
     "@size-limit/preset-small-lib": "^14.3.0",
-    "@stripe/stripe-js": "^10.4.0",
+    "@stripe/stripe-js": "^10.5.0",
     "@vitest/coverage-v8": "^5.1.0",
     "@vue-stripe/typescript-config": "workspace:*",
     "@vue/test-utils": "^2.5.1",
