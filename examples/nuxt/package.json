@@ -12,12 +12,12 @@
   "dependencies": {
     "@stripe/stripe-js": "^10.5.0",
     "@vue-stripe/vue-stripe": "^6.2.0",
-    "nuxt": "^4.6.4",
-    "stripe": "^23.1.0",
-    "vue": "^3.5.45"
+    "nuxt": "^4.7.1",
+    "stripe": "^23.2.0",
+    "vue": "^3.5.47"
   },
   "devDependencies": {
-    "typescript": "^6.0.3",
-    "vue-tsc": "^3.3.14"
+    "typescript": "^7.0.2",
+    "vue-tsc": "^3.4.1"
   }
 }
