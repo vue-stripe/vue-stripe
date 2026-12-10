@@ -3,6 +3,15 @@
 > **Full release notes for v5.4.0 and later are published on [GitHub Releases](https://github.com/vue-stripe/vue-stripe/releases).**
 > The v6 entries below summarize each release and link to its notes; the older entries are kept for historical reference (through v5.3.0).
 
+## 6.2.1
+
+Develops and tests against Stripe.js 10.5.0. No API changes; the peer range stays `@stripe/stripe-js@^10.3.0`.
+
+- `VueStripeCheckoutForm` passes its options to `createForm()` unchanged, so the Checkout Form option `features.amountSummary` from Stripe.js 10.5.0 works; apps see it in their types once they install `@stripe/stripe-js` 10.5.0. The [Checkout Form reference](https://vuestripe.com/api/components/stripe-checkout-form#options-object) documents it.
+- The UMD build bundles the `@stripe/stripe-js` 10.5.0 loader (was 10.4.0). Built with Vite 8.4.1, which reorganizes the CommonJS and UMD bundles without changing their exports; the UMD bundle drops from 13.47 kB to 13.35 kB gzipped.
+
+Notes: the [v6.2.1 GitHub Release](https://github.com/vue-stripe/vue-stripe/releases/tag/v6.2.1).
+
 ## 6.2.0
 
 Supports Stripe.js 10.4.0 and adds the beta Pricing SDK. **The peer range rises from `@stripe/stripe-js@^10.0.0` to `^10.3.0`**, because the public types now name declarations that first ship in 10.2.1 and 10.3.0; apps on Stripe.js 10.0 to 10.2 should run `npm install @stripe/stripe-js@^10.3.0`, even if they use neither feature.
