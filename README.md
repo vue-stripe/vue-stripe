@@ -128,6 +128,7 @@ const pay = () =>
     confirmParams: { return_url: `${window.location.origin}/complete` }
   })
 </script>
+```
 
 ## Documentation
 
