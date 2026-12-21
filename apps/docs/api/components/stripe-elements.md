@@ -168,11 +168,11 @@ Changes to `appearance` are applied to the mounted elements with `elements.updat
 | Event | Payload | Description |
 |-------|---------|-------------|
 | `@ready` | `StripeElements` | Emitted after the Elements instance is created. The payload is the `StripeElements` instance |
-| `@error` | `string` | Emitted when Elements creation fails, when an `appearance` / `locale` update is rejected, or, under the [plugin](/guide/plugin) without a `VueStripeProvider`, when Stripe.js fails to load (the plugin logs that failure itself). The payload is the error message |
-| `@update-end` | - | Emitted when an `elements.update()` call has been applied to the mounted elements (Stripe's `update-end` event), e.g. after an `appearance` or `locale` change |
+| `@error` | `string` | Emitted when Elements creation fails, when an `appearance` / `locale` update fails, or, under the [plugin](/guide/plugin) without a `VueStripeProvider`, when Stripe.js fails to load (the plugin logs that failure itself). The payload is the error message |
+| `@update-end` | `{ error?: StripeError }` | Emitted when an `elements.update()` call has finished (Stripe's `update-end` event), e.g. after an `appearance` or `locale` change. `error` is set when the update failed |
 
 ::: info `elements.update()` is asynchronous
-Since Stripe.js Dahlia, `elements.update()` returns a Promise. `VueStripeElements` waits for it when it applies `appearance` / `locale` changes; a rejected update sets the component's error state and surfaces as `@error`.
+Since Stripe.js Dahlia, `elements.update()` returns a Promise. `VueStripeElements` waits for it when it applies `appearance` / `locale` changes. An update that fails, either by rejecting (invalid options) or by resolving with `{ error }` (typed from `@stripe/stripe-js` 10.5.1), sets the component's error state and surfaces as `@error`.
 :::
 
 ```vue
@@ -216,7 +216,7 @@ function switchTheme() {
 </script>
 ```
 
-The event fires for every `elements.update()` call on the group, including calls you make yourself through [`useStripeElements().elements`](/api/composables/use-stripe-elements). A new `clientSecret`, `mode`, `currency`, `amount` or `setupFutureUsage` creates a new group instead of updating it: that emits `@ready`, not `@update-end`. The listener moves to the new group, and an event from the replaced group is never re-emitted. Stripe.js 10.0.0 types the group with `on('update-end')` only; `VueStripeElements` calls `off()` on unmount and on re-creation when the runtime provides it.
+The event fires for every `elements.update()` call on the group, including calls you make yourself through [`useStripeElements().elements`](/api/composables/use-stripe-elements). A new `clientSecret`, `mode`, `currency`, `amount` or `setupFutureUsage` creates a new group instead of updating it: that emits `@ready`, not `@update-end`. The listener moves to the new group, and an event from the replaced group is never re-emitted. The payload is Stripe's event, `{}` after a successful update or `{ error }` after a failed one; Stripe.js types it from 10.5.1, and Vue Stripe passes `{}` when the runtime sends nothing. Stripe.js 10.0.0 types the group with `on('update-end')` only; `VueStripeElements` calls `off()` on unmount and on re-creation when the runtime provides it.
 
 ## Slots
 
