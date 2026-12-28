@@ -5,10 +5,13 @@
 
 ## 6.2.1
 
-Develops and tests against Stripe.js 10.5.0. No API changes; the peer range stays `@stripe/stripe-js@^10.3.0`.
+Develops and tests against Stripe.js 10.5.1. The peer range stays `@stripe/stripe-js@^10.3.0`.
 
-- `VueStripeCheckoutForm` passes its options to `createForm()` unchanged, so the Checkout Form option `features.amountSummary` from Stripe.js 10.5.0 works; apps see it in their types once they install `@stripe/stripe-js` 10.5.0. The [Checkout Form reference](https://vuestripe.com/api/components/stripe-checkout-form#options-object) documents it.
-- The UMD build bundles the `@stripe/stripe-js` 10.5.0 loader (was 10.4.0). Built with Vite 8.4.1, which reorganizes the CommonJS and UMD bundles without changing their exports; the UMD bundle drops from 13.47 kB to 13.35 kB gzipped.
+- `VueStripeElements` treats an `appearance` / `locale` update that resolves with `{ error }` as failed: it sets the error state and emits `@error`, as it already did for a rejected update. Before, that failure was ignored. Stripe.js 10.5.1 types `elements.update()` this way.
+- `@update-end` passes Stripe's event, `{ error?: StripeError }`, instead of nothing, so a handler can tell a failed update from a successful one. Handlers without a parameter keep working.
+- `VueStripeCheckoutForm` passes its options to `createForm()` unchanged, so the Checkout Form option `features.amountSummary` from Stripe.js 10.5.0 works; apps see it in their types once they install `@stripe/stripe-js` 10.5.0 or later. The [Checkout Form reference](https://vuestripe.com/api/components/stripe-checkout-form#options-object) documents it.
+- The UMD build bundles the `@stripe/stripe-js` 10.5.1 loader (was 10.4.0). Built with Vite 8.4.1, which reorganizes the CommonJS and UMD bundles without changing their exports; the UMD bundle drops from 13.47 kB to 13.37 kB gzipped.
+- The npm README shows the Components and Composables tables again: a code block above them was missing its closing fence.
 
 Notes: the [v6.2.1 GitHub Release](https://github.com/vue-stripe/vue-stripe/releases/tag/v6.2.1).
 

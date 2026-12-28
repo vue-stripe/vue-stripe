@@ -44,7 +44,7 @@ Clover is the train with the most visible effect on v5 apps, because v5 kept com
 
 Dahlia changed details rather than removing components:
 
-- **`elements.update()` returns a Promise.** `VueStripeElements` waits for it when `appearance` or `locale` changes, and a rejected update now shows up in the component's error state.
+- **`elements.update()` returns a Promise.** `VueStripeElements` waits for it when `appearance` or `locale` changes, and a failed update now shows up in the component's error state, whether the Promise rejects or, as Stripe.js 10.5.1 types it, resolves with `{ error }`.
 - **The Address Element returns the state in Latin characters by default.** A Japanese prefecture, for example, comes back romanized. `getValue({ format: 'localized' })` restores the old behaviour.
 - **Embedded Checkout has a new method name.** `initEmbeddedCheckout()` became `createEmbeddedCheckoutPage()`. `VueStripeEmbeddedCheckout` calls the new method for sessions created with `ui_mode: 'embedded_page'`.
 - **The Sources API methods are gone** (`createSource`, `retrieveSource`). Vue Stripe never wrapped them, and PaymentMethods replace them.

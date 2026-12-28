@@ -18,7 +18,8 @@ import type {
   StripeElementsOptions,
   StripeElementsOptionsClientSecret,
   StripeElementsOptionsMode,
-  StripeElementsUpdateOptions
+  StripeElementsUpdateOptions,
+  StripeError
 } from '@stripe/stripe-js'
 import type { CaptureMethod, ElementsMode, SetupFutureUsage } from '../types'
 import { stripeElementsInjectionKey } from '../utils/injection-keys'
@@ -28,8 +29,17 @@ import { statusShell } from '../utils/status-shell'
 import { errorLogger } from '../utils/report'
 import type { ScopedSlot, StatusSlots, VueStripeComponent } from '../utils/element-types'
 
+/**
+ * What `elements.update()` resolves with and what `update-end` passes: `{}`, or `{ error }`
+ * when the update failed. Stripe.js types it from 10.5.1; declared here so the peer range
+ * can stay below that.
+ */
+type ElementsUpdateResult = { error?: StripeError }
+
 /** Stripe.js 10.0.0 declares only `on('update-end')` on the Elements group; `off` is used when present. */
-type UpdateEndDetachable = { off?: (eventType: 'update-end', handler: () => void) => void }
+type UpdateEndDetachable = {
+  off?: (eventType: 'update-end', handler: (event?: ElementsUpdateResult) => void) => void
+}
 
 const elementsProps = {
   /** Client secret of a PaymentIntent or SetupIntent (Intent-based flow). */
@@ -71,7 +81,7 @@ type ElementsSlots = StatusSlots & { default?: ScopedSlot }
 type ElementsEvents = {
   ready: [elements: StripeElements]
   error: [message: string]
-  'update-end': []
+  'update-end': [event: ElementsUpdateResult]
 }
 
 /**
@@ -113,8 +123,8 @@ export default /* @__PURE__ */ defineComponent({
       detachUpdateEnd = null
       if (typeof group.on !== 'function') return
       let active = true
-      const handler = () => {
-        if (active) emit('update-end')
+      const handler = (event?: ElementsUpdateResult) => {
+        if (active) emit('update-end', event ?? {})
       }
       group.on('update-end', handler)
       detachUpdateEnd = () => {
@@ -198,14 +208,22 @@ export default /* @__PURE__ */ defineComponent({
         const updateOptions: Record<string, unknown> = {}
         if (props.appearance) updateOptions['appearance'] = props.appearance
         if (props.locale) updateOptions['locale'] = props.locale
-        Promise.resolve(elements.value.update(updateOptions as StripeElementsUpdateOptions)).catch(
-          (err: unknown) => {
-            const message = err instanceof Error ? err.message : 'elements.update() failed'
+        // Invalid options reject; a failure Stripe reports itself resolves with `{ error }`.
+        void Promise.resolve(
+          elements.value.update(updateOptions as StripeElementsUpdateOptions) as Promise<
+            ElementsUpdateResult | undefined
+          >
+        )
+          .then(
+            (result) => result?.error && (result.error.message || 'elements.update() failed'),
+            (err: { message?: string } | undefined) => err?.message || 'elements.update() failed'
+          )
+          .then((message) => {
+            if (!message) return
             error.value = message
             logError('Elements update error', message)
             emit('error', message)
-          }
-        )
+          })
       }
     )
 

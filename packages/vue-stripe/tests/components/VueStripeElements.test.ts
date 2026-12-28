@@ -404,11 +404,24 @@ describe('VueStripeElements and Stripe.js Dahlia elements.update()', () => {
     vi.clearAllMocks()
   })
 
-  it('surfaces a rejected elements.update() as error + emits error', async () => {
+  it.each([
+    [
+      'rejects',
+      (m: ReturnType<typeof vi.fn>) => m.mockRejectedValueOnce(new Error('bad appearance'))
+    ],
+    // Stripe.js 10.5.1 types this: a failed update resolves with `{ error }` instead of rejecting.
+    [
+      'resolves with { error }',
+      (m: ReturnType<typeof vi.fn>) =>
+        m.mockResolvedValueOnce({
+          error: { type: 'invalid_request_error', message: 'bad appearance' }
+        })
+    ]
+  ])('surfaces an elements.update() that %s as error + emits error', async (_, fail) => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     const { makeMockStripe, makeMockElements } = await import('../setup')
     const elementsInstance = makeMockElements()
-    elementsInstance.update.mockRejectedValueOnce(new Error('bad appearance'))
+    fail(elementsInstance.update)
     const stripe = makeMockStripe()
     stripe.elements.mockReturnValue(elementsInstance)
     const { loadStripe } = await import('@stripe/stripe-js/pure')
@@ -443,7 +456,7 @@ describe('VueStripeElements @update-end', () => {
     vi.clearAllMocks()
   })
 
-  type Handler = () => void
+  type Handler = (event?: unknown) => void
   const handlerOf = (group: { on: { mock: { calls: unknown[][] } } }) => {
     const call = group.on.mock.calls.find(([event]) => event === 'update-end')
     expect(call, "no on('update-end') listener on this Elements group").toBeDefined()
@@ -478,7 +491,12 @@ describe('VueStripeElements @update-end', () => {
     expect(groups[0]!.on).toHaveBeenCalledWith('update-end', expect.any(Function))
 
     handlerOf(groups[0]!)()
-    expect(elementsWrapper().emitted('update-end')).toEqual([[]])
+    handlerOf(groups[0]!)({ error: { type: 'api_error', message: 'update failed' } })
+    // Stripe.js before 10.5.1 typed the event without a payload; it is passed on as `{}`.
+    expect(elementsWrapper().emitted('update-end')).toEqual([
+      [{}],
+      [{ error: { type: 'api_error', message: 'update failed' } }]
+    ])
   })
 
   it('emits update-end after an appearance change applied with elements.update()', async () => {
