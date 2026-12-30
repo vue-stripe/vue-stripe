@@ -81,6 +81,19 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     { scope: 'worker' }
   ],
 
+  // Mark the docs' seasonal greeting (HolidayGreeting.vue) as seen, so its modal never covers
+  // the demos.
+  context: async ({ context }, use) => {
+    await context.addInitScript(() => {
+      try {
+        localStorage.setItem('vue-stripe-holiday-greeting-2026', 'e2e')
+      } catch {
+        // Pages without storage (about:blank, sandboxed frames) never show the greeting.
+      }
+    })
+    await use(context)
+  },
+
   consoleGuard: [
     async ({ page }, use, testInfo) => {
       const entries: ConsoleEntry[] = []
